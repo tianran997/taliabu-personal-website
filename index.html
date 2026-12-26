@@ -1,0 +1,138 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pixel Room Portfolio</title>
+<meta name="claude:search" content="An explorable pixel-art room used as an interaction design portfolio. Hover or tap objects to reveal their names and open each section.">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Long+Cang&family=Pixelify+Sans:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+html,body{margin:0;height:100%;background:#2a1b35;color:#fdebdc;font:15px/1.7 system-ui,"PingFang SC",sans-serif}
+main{height:100%;overflow:auto;display:flex}
+#scene{position:relative;margin:auto;flex:none;width:max(720px,min(100vw,177.6vh));aspect-ratio:1672/941}
+img{width:100%;height:100%;display:block}
+.h{position:absolute;border:0;background:none;padding:0;cursor:pointer;border-radius:14px}
+.h::before{content:"";position:absolute;inset:-6%;border-radius:inherit;opacity:0;background:radial-gradient(closest-side,#ffd58a88,#ff9e7a33 65%,transparent);box-shadow:0 0 18px 3px #ffcf8099;mix-blend-mode:screen;transition:opacity .2s}
+.h span{position:absolute;left:50%;top:var(--t,-8px);transform:translate(-50%,-80%);white-space:nowrap;background:#3b2440ee;border:1px solid #ffcf80;border-radius:8px;padding:3px 10px;color:#fdebdc;font:500 15px "Pixelify Sans",monospace;opacity:0;pointer-events:none;transition:.2s}
+.h:hover,.h:focus-visible{z-index:5;outline:0}
+.h:hover::before,.h:focus-visible::before,.all .h::before{opacity:1}
+.h:hover span,.h:focus-visible span,.all .h span{opacity:1;transform:translate(-50%,-100%)}
+#all{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9}
+button.ui{background:#3b2440;color:#fdebdc;border:1px solid #ffcf80;border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit}
+dialog{background:#3b2440;color:inherit;border:2px solid #ffcf80;border-radius:12px;max-width:min(420px,86vw);padding:20px 24px}
+dialog::backdrop{background:#1a0f2399}h2{margin:0 0 8px;font:500 24px "Pixelify Sans",monospace}
+#scene{transform-origin:0 0;transition:transform 1.8s cubic-bezier(.65,0,.25,1)}
+.zoom .h,.zoom~#all{visibility:hidden}
+#out{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:20px;padding-bottom:calc(8vh + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent 55%,#1a0f23cc);opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s}
+#out.on{opacity:1;visibility:visible;transition-delay:1.3s}
+#out p{margin:0;font:500 clamp(28px,5vw,52px) "Pixelify Sans",monospace;text-shadow:0 3px 0 #3b2440}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#out{justify-content:flex-start;padding:24vh 0 0;overflow:hidden;background:none;transition:opacity 1s,visibility 1s}
+#out.on{transition-delay:1.1s}
+#city{position:absolute;inset:0;z-index:-1;background:url(city.webp) 18% 100%/cover;image-rendering:pixelated;transform:scale(1.12);transition:transform 3s ease-out}
+#out.on #city{transform:none;transition-delay:1.1s}
+#out button{position:absolute;bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+#out i{position:absolute;width:4px;height:4px;background:#fff0c2;box-shadow:0 0 10px 3px #ffd58a;animation:tw 2.8s ease-in-out infinite}
+@keyframes tw{50%{opacity:.15}}
+@media(prefers-reduced-motion:reduce){#out i{animation:none}}
+dialog{width:min(640px,90vw);max-width:none;box-sizing:border-box;max-height:85%}h3{margin:20px 0 0;font-size:17px;color:#ffcf80}small{opacity:.75}dialog ul{padding-left:20px}
+dialog a{color:#ffcf80}
+.life{position:fixed;inset:0;z-index:10;overflow:auto;background:repeating-linear-gradient(90deg,#4a6a9c 0 64px,#456494 64px 128px);opacity:0;visibility:hidden;transition:opacity .8s,visibility .8s;text-align:center;padding:calc(24px + env(safe-area-inset-top,0px)) 16px 90px;box-sizing:border-box}
+.life.on{opacity:1;visibility:visible;transition-delay:1.2s}
+.life h2{font-size:34px;text-shadow:0 3px 0 #3b2440}
+.wall{display:flex;flex-wrap:wrap;justify-content:center;gap:28px;max-width:960px;margin:24px auto}
+.wall .card{width:min(200px,40vw);padding:10px 10px 8px;border:0;background:#fff6e8;color:#3b2440;box-shadow:0 8px 16px #3b244080;transform:rotate(-3deg);cursor:pointer;font:500 15px "Pixelify Sans",system-ui}
+.wall .card:nth-child(even){transform:rotate(3deg)}.wall .card:hover,.wall .card:focus-visible{transform:scale(1.07)}
+.wall img,.wall b,dialog img{display:block;width:100%;aspect-ratio:1;object-fit:cover}.wall b{background:linear-gradient(#6b5a9e,#ff9e7a);margin-bottom:6px}
+.life>.ui{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%)}
+.wall{align-items:center;gap:36px}
+.wall .card{width:min(var(--w),82vw);transform:rotate(var(--r));font:600 23px/1.2 Caveat,cursive;padding:12px 12px 10px;transition:transform .25s,box-shadow .25s}
+.wall .card:hover,.wall .card:focus-visible{transform:translateY(-10px) rotate(var(--r));box-shadow:0 20px 30px #3b244090}
+.wall img{aspect-ratio:auto;height:auto;margin-bottom:8px}
+dialog img{aspect-ratio:auto;width:auto;height:auto;max-width:100%;max-height:60vh;margin:auto}
+.life>p{margin:0;font:600 26px Caveat,cursive}
+.life{background:linear-gradient(#5b3b68 0 14px,#3b2440 14px 20px,transparent 20px),radial-gradient(circle at 85% 30%,#ffb08a55,transparent 60%),repeating-linear-gradient(90deg,transparent 0 96px,#ffd0b018 96px 192px,transparent 192px 240px,#4a1f5018 240px 336px),repeating-linear-gradient(transparent 0 128px,#ffd0b010 128px 256px),linear-gradient(100deg,#a9616d,#bc6d75 45%,#d67e7b)}
+.wall .card{position:relative;border:2px solid #6e3f52;border-radius:2px;background:#f6dccb;padding:8px 8px 6px;box-shadow:6px 8px 0 #6e3f5266}
+.wall .card::before{content:"";position:absolute;left:50%;top:-9px;width:12px;height:16px;margin-left:-6px;background:#7a4436;box-shadow:inset 0 5px #c98a5a}
+.wall .card:hover,.wall .card:focus-visible{box-shadow:0 0 18px 4px #ffcf8099}
+.dance{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}.dance figure{margin:0;flex:1 1 240px;text-align:center}dialog .dance img{width:100%;max-height:none;border-radius:14px;box-shadow:0 14px 28px #0008;cursor:pointer;transition:transform .25s,box-shadow .25s}.dance{padding:16px 8px;align-items:flex-start}.dance figure:first-child{transform:rotate(-2deg)}.dance figure:last-child{transform:rotate(2deg);margin-top:28px}dialog .dance img:hover{transform:translateY(-10px) scale(1.02);box-shadow:0 26px 40px #000a}.dance figcaption{margin-top:10px;opacity:.75}
+.wall figure.card{margin:0;box-sizing:border-box;background:#f6dccb;color:#3b2440;font:600 23px/1.2 Caveat,cursive}.wall figure a{color:#7a3b5e}
+#hi{position:fixed;inset:0;z-index:20;border:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#1a0f23e6;color:#fdebdc;font:500 22px "Pixelify Sans",monospace;cursor:pointer;transition:opacity .7s,visibility .7s}
+#hi b{font-size:clamp(40px,8vw,72px);font-weight:500;color:#ffcf80}
+#hi small{font-size:16px;opacity:.7;margin-bottom:18px}
+#hi.off{opacity:0;visibility:hidden}
+.flash .h::before,.flash .h span{opacity:1}
+.notes{display:flex;flex-wrap:wrap;gap:22px;justify-content:center;max-width:900px;margin:28px auto}
+.note{width:min(210px,80vw);min-height:120px;padding:18px 14px 10px;background:#fff1a8;color:#3b2440;font:600 23px/1.2 Caveat,cursive;box-shadow:6px 8px 0 #6e3f5266;transform:rotate(-2deg);overflow-wrap:anywhere;transition:transform .25s}
+.note:nth-child(3n+2){background:#ffd0d8;transform:rotate(2deg)}.note:nth-child(3n){background:#cfe8ff;transform:rotate(-1deg)}.note:hover{transform:translateY(-8px)}
+.note small{display:block;margin-top:10px;text-align:right}
+#sign{display:flex;flex-direction:column;gap:8px;width:min(360px,100%);margin:20px auto}
+#sign input,#sign textarea{font:16px system-ui;padding:10px;border:2px solid #6e3f52;border-radius:4px;background:#fff6e8;color:#3b2440}
+#sign .trap{position:absolute;left:-9999px}
+#sign{position:relative;width:min(340px,100%);padding:30px 22px 18px;background:#fff1a8;box-shadow:8px 10px 0 #6e3f5266;transform:rotate(-1.5deg);color:#3b2440}
+#sign::before{content:"";position:absolute;top:-10px;left:50%;width:90px;height:22px;margin-left:-45px;background:#ffffff99}
+#sign textarea,#sign input{border:0;border-radius:0;background:transparent;font:600 28px/36px Caveat,'Long Cang',cursive;color:#3b2440;padding:0 4px}
+#sign textarea{resize:none;height:180px;background:repeating-linear-gradient(transparent 0 35px,#3b244033 35px 36px);background-attachment:local}
+#sign input[name=name]{text-align:right;border-bottom:1px dashed #3b244066}
+#sign ::placeholder{color:#3b244077}#sign output{font:600 21px Caveat,cursive}
+.note{font-family:Caveat,'Long Cang',cursive}
+</style></head><body><button id="hi"><b>Hi, I'm Talia</b><small>Tianran Bu</small><span>Welcome to my “room”</span></button>
+<main><div id="scene"><img src="room.webp" alt="Pixel art room at dusk"></div></main>
+<button class="ui" id="all" aria-pressed="false">Show all hotspots</button>
+<div id="out"><div id="city" role="img" aria-label="Pixel art Seattle skyline at night"></div><i style="left:12%;top:10%;animation-delay:-0s"></i><i style="left:31%;top:17%;animation-delay:-0.7s"></i><i style="left:46%;top:7%;animation-delay:-1.4s"></i><i style="left:63%;top:15%;animation-delay:-2s"></i><i style="left:74%;top:29%;animation-delay:-0.4s"></i><i style="left:91%;top:19%;animation-delay:-1.7s"></i><p>more to unlock…</p><button class="ui">Back to room</button></div>
+<div id="life" class="life"><h2>My Life</h2><p>I love exploring nature and finding little joys in everyday life.</p><div id="wall" class="wall"></div><button class="ui">Back to room</button></div>
+<div id="dz" class="life"><h2>Dance &amp; Performance</h2><div class="wall"><figure class='card' style='--w:280px;--r:-3deg'><img src='dance1.webp' alt='Instagram dance cover of DRIP'><figcaption>My dance account <a href='https://www.instagram.com/btnrn_uiaa' target='_blank' rel='noopener'>@btnrn_uiaa</a><br>Self-taught dance covers</figcaption></figure><figure class='card' style='--w:420px;--r:2.5deg'><img src='dance2.webp' alt='Dancing at UW with The Kompany'><figcaption>Dancing at UW with @THE KOMPANY</figcaption></figure></div><button class="ui">Back to room</button></div>
+<div id="gb" class="life"><h2>Guestbook</h2><p>Leave me a little note ✨</p><form id="sign"><textarea name="message" placeholder="Write me a note…" aria-label="Your message" maxlength="200" required></textarea><input name="name" placeholder="Nickname (optional)" aria-label="Nickname (optional)" maxlength="40"><input class="trap" name="site" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="ui">Pin note</button><output id="status"></output></form><div class="notes" id="notes"></div><button class="ui back">Back to room</button></div>
+<dialog id="d"><h2></h2><div></div><form method="dialog"><button class="ui">Back to room</button></form></dialog>
+<script>
+// [名称, x1,y1,x2,y2, 面板说明]；坐标基于 1672×941 原图，后面的热点层级更高
+const S=[
+['Window',142,130,600,470,''],
+['My Life',1070,25,1385,380,''],
+['Education',676,20,1010,230,"<h3>University of Washington</h3><small>Paul G. Allen School of Computer Science &amp; Engineering</small><p>Bachelor of Science in Computer Science<br>Sep 2026 – Present</p><h3>Seattle Central College</h3><p>Associate of Science &amp; High School Diploma, Computer Science<br>Sep 2024 – Jun 2026<br>Grade: 4.0</p><h3>Jinling High School</h3><p>Sep 2023 – Jun 2024<br>Grade: 4.0</p><h3>Licenses &amp; Certifications</h3><p>CS50 Certificate · CS50 · Issued Jul 2025<br><a href='https://certificates.cs50.io/f6e9a165-a210-4de5-8479-2ff0e23952da.pdf?size=letter' target='_blank' rel='noopener'>View certificate</a></p>"],
+['My Projects',722,288,874,428,"<h3>Data Science Specialization Presentation</h3><small>University of Washington \u00b7 Team project</small><p><a href='https://drive.google.com/file/d/1FIJh9vsdbg-u6xpwNS-CH4vdYsrfxsL-/view' target='_blank' rel='noopener'>Interview notes</a> | <a href='https://docs.google.com/presentation/d/1d5x2-3za7g42Ccs5NHMW3jdpDMO_Ji-X/edit?slide=id.p1#slide=id.p1' target='_blank' rel='noopener'>Slides</a></p><ul><li>Conducted a 25-minute in-person interview with a UW instructor specializing in Data Visualization to learn about the field, its real-world applications, and academic pathways.</li><li>Prepared interview questions and synthesized expert insights into a presentation introducing Data Science and opportunities for undergraduate students.</li><li>Collaborated with a team to communicate technical concepts, relevant UW coursework, and ways to get involved in the field.</li></ul><h3>International Students Hub</h3><small>Website</small><p><a href='https://github.com/tianran997/international-students-hub' target='_blank' rel='noopener'>GitHub</a></p><p>A website that helps international students, especially at Seattle Central College, adjust to studying and living in the U.S. It helps them understand cultural differences, find useful resources, and feel more connected.</p><ul><li>Common cultural misunderstandings</li><li>Academics and university transfer tips</li><li>Visa and work guidance</li><li>Daily life in the U.S. and campus resources</li><li>Personal stories from international students</li></ul><h3>SyncBridge</h3><small>CS50x Final Project</small><p><a href='https://github.com/tianran997/mern-syncbridge' target='_blank' rel='noopener'>GitHub</a></p><p>A minimalist transfer tool for syncing content across personal devices. By logging into the same account, users can quickly send and access files, images, and text between laptops, phones, tablets, and desktops.</p>"],
+['Languages',998,300,1098,415,"<h3>Chinese</h3><p>Native</p><h3>English</h3><p>Full professional proficiency</p>"],
+['About Me',1115,532,1195,598,"<p>I'm a Computer Science student at the Paul G. Allen School at the University of Washington. I enjoy building applications involving HCI, data, and AI.</p><p>Beyond technology, I'm curious about psychology and what shapes human behavior, personality, and emotions.</p>"],
+['Experience',1022,735,1137,842,"<h3>Club Coordinator</h3><small>Seattle Central College \u00b7 Paid, part-time, on-site<br>Mar 2026 \u2013 Jun 2026</small><ul><li>Supported 30+ student organizations by assisting with event planning, communication, and campus engagement initiatives.</li><li>Designed promotional materials and social media content to increase participation in student activities and events.</li><li>Coordinated logistics for campus-wide events, including the Involvement Fair and Unity Fair, by assisting with setup, operations, and attendee support.</li><li>Guided new student clubs through onboarding processes and connected them with campus resources.</li><li>Collaborated with staff and student leaders to maintain an inclusive and welcoming campus environment.</li></ul><h3>Service and Activity Fee Committee Member</h3><small>Seattle Central College \u00b7 Paid, part-time, on-site<br>Feb 2026 \u2013 Jun 2026</small><ul><li>Evaluated funding proposals and participated in decisions allocating $2.1 million in student activity fees.</li><li>Conducted budget reviews and assessed program impact for student services, events, and campus initiatives.</li><li>Communicated with student leaders and program representatives during presentations and committee hearings.</li><li>Worked collaboratively with committee members to support fair, transparent, and student-centered decision-making.</li><li>Contributed to onboarding and mentoring new committee members.</li></ul><h3>Tutor, Youth Tutoring Program</h3><small>Catholic Community Services \u00b7 Volunteer, on-site<br>Apr 2026 \u2013 May 2026</small><ul><li>Provided academic support and mentorship to youth students in weekly tutoring sessions.</li><li>Assisted students with homework, study skills, and confidence building in a supportive learning environment.</li></ul>"],
+['Dance & Performance',1402,235,1515,470,''],
+['Guestbook',1522,395,1648,590,''],
+['Contact & Resume',1450,775,1535,842,"<p><a href='https://drive.google.com/file/d/1G4QnUjSqHu8TcAYlOvjv3_iF_9gV2MxP/view?usp=sharing' target='_blank' rel='noopener'>Resume</a></p><p>Email: <a href='mailto:tianran997@gmail.com'>tianran997@gmail.com</a></p><p><a href='https://www.linkedin.com/in/tianran-bu-899358343' target='_blank' rel='noopener'>LinkedIn</a></p><p><a href='https://github.com/tianran997' target='_blank' rel='noopener'>GitHub</a></p>"]];
+const sc=document.getElementById('scene'),d=document.getElementById('d'),out=document.getElementById('out'),back=out.querySelector('button'),m=document.querySelector('main');
+// 生活照：src 填图片路径，text 填一句说明
+const PHOTOS=[{"src": "photo1.webp", "text": "holiday lights \u2728", "w": 250, "r": -4}, {"src": "photo2.webp", "text": "watching the air show", "w": 200, "r": 3}, {"src": "photo3.webp", "text": "a quiet moment at Snoqualmie Falls", "w": 270, "r": -2}, {"src": "photo4.webp", "text": "by the water in Seattle", "w": 380, "r": 2.5}];
+const life=document.getElementById('life');
+PHOTOS.forEach(p=>{const b=document.createElement('button');b.className='card';
+const pic=document.createElement(p.src?'img':'b');if(p.src){pic.src=p.src;pic.alt=p.text}b.append(pic,p.text);b.style.setProperty('--w',p.w+'px');b.style.setProperty('--r',p.r+'deg');
+document.getElementById('wall').append(b)});
+const VIEW={0:{x:370,y:285,w:380,h:270,o:out},1:{x:1225,y:195,w:340,h:320,o:life},2:{x:1458,y:352,w:150,h:240,o:document.getElementById('dz')},3:{x:1583,y:490,w:125,h:195,o:document.getElementById('gb')}};
+let win,T;
+function look(){const w=innerWidth,h=innerHeight,u=sc.offsetWidth/1672,s=Math.max(w/(T.w*u),h/(T.h*u)),x=sc.offsetLeft-m.scrollLeft,y=sc.offsetTop-m.scrollTop,cx=T.o==out&&w<h?290:T.x;
+sc.style.transform=`translate(${w/2-x-cx*u*s}px,${h/2-y-T.y*u*s}px) scale(${s})`}
+function leave(){sc.style.transform='';sc.classList.remove('zoom');T.o.classList.remove('on');m.style.overflow='';sc.inert=false;win.focus({preventScroll:true});win.blur();T=null}
+back.onclick=life.querySelector('.ui').onclick=document.querySelector('#dz .ui').onclick=document.querySelector('#gb .back').onclick=leave;
+addEventListener('keydown',e=>{if(e.key=='Escape'&&T&&!d.open)leave()});
+addEventListener('resize',()=>{if(T)look()});
+S.forEach(([n,a,b,c,e,t],i)=>{const h=document.createElement('button'),l=document.createElement('span');h.className='h';
+h.style.cssText=`left:${a/16.72}%;top:${b/9.41}%;width:${(c-a)/16.72}%;height:${(e-b)/9.41}%`;
+if(b<100)h.style.setProperty('--t','40px');
+l.textContent=n;h.setAttribute('aria-label',n);h.append(l);
+h.onclick=()=>{const v=VIEW[n=='Window'?0:n=='My Life'?1:n=='Dance & Performance'?2:n=='Guestbook'?3:-1];if(v){T=v;win=h;look();sc.classList.add('zoom');v.o.classList.add('on');m.style.overflow='hidden';sc.inert=true;h.blur();return}
+d.querySelector('h2').textContent=n;d.querySelector('div').innerHTML=t;d.showModal();d.scrollTop=0};
+sc.append(h)});
+const all=document.getElementById('all');all.onclick=()=>{const on=sc.classList.toggle('all');all.setAttribute('aria-pressed',on);all.textContent=on?'Hide hotspots':'Show all hotspots'};
+const hi=document.getElementById('hi');let gone;
+function enter(){if(gone)return;gone=true;hi.classList.add('off');
+setTimeout(()=>sc.classList.add('flash'),700);setTimeout(()=>sc.classList.remove('flash'),2000)}
+hi.onclick=enter;setTimeout(enter,3500);
+// Guestbook：把 Supabase 的 Project URL 和 publishable key 填在这里
+const SB_URL='https://oxjqouaswhffvmbxznfx.supabase.co',SB_KEY='sb_publishable_MTu_oOoTurG2Jmbaf5arwQ_BQjNI7x2';
+const gb=document.getElementById('gb'),sign=document.getElementById('sign'),notes=document.getElementById('notes'),note=document.getElementById('status');
+const api=(q,o={})=>fetch(SB_URL+'/rest/v1/guestbook'+q,{...o,headers:{apikey:SB_KEY,'Content-Type':'application/json'}}).then(r=>{if(!r.ok)throw r.status;return r});
+async function load(){if(!SB_URL){note.textContent='The guestbook opens soon.';sign.querySelector('button').disabled=true;return}
+try{const rows=await(await api('?select=name,message&order=created_at.desc&limit=60')).json();
+notes.replaceChildren(...rows.map(r=>{const n=document.createElement('div'),who=document.createElement('small');n.className='note';who.textContent='— '+(r.name||'anonymous');n.append(r.message,who);return n}))}
+catch{note.textContent='Notes could not be loaded. Please try again later.'}}
+sign.onsubmit=async e=>{e.preventDefault();const f=new FormData(sign),b=sign.querySelector('button');if(f.get('site'))return;
+const name=f.get('name').trim(),message=f.get('message').trim();if(!message){note.textContent='Please write a message first.';return}
+b.disabled=true;try{await api('',{method:'POST',body:JSON.stringify({name,message})});sign.reset();note.textContent='Thank you! Your note will appear after I approve it.'}
+catch{note.textContent='Your note was not saved. Please try again.'}b.disabled=false};
+load();
+</script></body></html>
